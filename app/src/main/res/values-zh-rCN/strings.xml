@@ -4,7 +4,7 @@
     <string name="app_name_launcher" translatable="false">NotiFilter</string>
 
     <!-- region FiltersScreen -->
-    <string name="listener_uninitialized"><![CDATA[正在等待系统初始化通知监听服务]]></string>
+    <string name="listener_uninitialized"><![CDATA[正在等待系统初始化通知监听服务。 <a href=\"https://github.com/BURG3R5/NotiFilter/wiki/Troubleshooting#stuck-on-waiting-for-os-to-initialize-notification-listener-service\">卡住了？</a>]]></string>
     <string name="no_filters">尚未添加过滤器。\n点击 + 开始。</string>
     <string name="on_weekdays">工作日</string>
     <string name="on_weekends">周末</string>
