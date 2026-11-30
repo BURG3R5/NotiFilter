@@ -147,6 +147,7 @@
     <string name="notification_policy_permission_description">NotiFilter 需要通知策略权限才能更改勿扰模式状态。</string>
     <string name="dismiss_stale_long">移除过期通知</string>
     <string name="retention_length">多久后关闭</string>
+    <string name="invalid_retention_length">时长必须在 1 秒到 1 天之间</string>
     <string name="exact_alarm_permission_description">NotiFilter 需要获得电池优化豁免才能执行延迟关闭。</string>
     <string name="replace_long">替换为自定义通知</string>
     <string name="title_template">标题模板</string>

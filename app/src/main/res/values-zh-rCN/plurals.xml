@@ -28,4 +28,9 @@
     one {# 分钟}
     other {# 分钟}}
     </string>
+    <string name="second">{0, plural,
+    =0 {0 秒}
+    one {# 秒}
+    other {# 秒}}
+    </string>
 </resources>
