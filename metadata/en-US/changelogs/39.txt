@@ -1,0 +1,5 @@
+• feat: Allow finer input for duration params of actions
+• fix: Fail gracefully if OS prevents muting
+• feat: Make "ALERT" notifications' lifespan customizable
+• feat: Update "DISMISS" handler to cancel eagerly by @eeriemyxi
+• feat: Add strings for zh-CN, zh-HK, and zh-TW by @nihao3394
