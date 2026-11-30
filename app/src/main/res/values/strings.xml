@@ -61,17 +61,12 @@
     <string name="run_in_foreground">Run in foreground</string>
     <string name="explain_running_in_foreground">Promotes the core listener service to the foreground</string>
     <string name="settings_section_2">App Appearance</string>
-    <string name="app_theme">App Theme</string>
+    <string name="app_theme">Theme</string>
     <string name="light">Light</string>
     <string name="system">System</string>
     <string name="dark">Dark</string>
-
-    <string name="settings_language">Language</string>
-    <string name="language_follow_system">Follow system</string>
-    <string name="language_english">English</string>
-    <string name="language_simplified_chinese">Simplified Chinese</string>
-    <string name="language_traditional_chinese_tw">Traditional Chinese (Taiwan)</string>
-    <string name="language_traditional_chinese_hk">Traditional Chinese (Hong Kong)</string>
+    <string name="language">Language</string>
+    <string name="opens_app_language_settings">Opens app language settings</string>
 
     <string name="settings_section_3">Data Transfer</string>
     <string name="import_filters">Import filters</string>
@@ -231,6 +226,7 @@
     <string name="alttext_subtract">Subtract</string>
     <string name="alttext_logs">Logs</string>
     <string name="alttext_info">Info</string>
+    <string name="alttext_open_in_new">Open in new</string>
     <!-- endregion -->
 
     <!-- region system -->

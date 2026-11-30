@@ -1,9 +1,11 @@
 package co.adityarajput.notifilter.views.screens
 
 import android.content.ClipData
+import android.content.Intent
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,6 +24,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.core.net.toUri
 import co.adityarajput.notifilter.BuildConfig
 import co.adityarajput.notifilter.R
 import co.adityarajput.notifilter.data.AppContainer
@@ -158,45 +161,78 @@ fun SettingsScreen(
                         .fillMaxWidth()
                         .padding(dimensionResource(R.dimen.padding_small)),
                 ) {
-                    Text(
-                        stringResource(R.string.settings_section_2),
-                        Modifier.padding(
-                            dimensionResource(R.dimen.padding_large),
-                            dimensionResource(R.dimen.padding_medium),
-                        ),
-                        fontWeight = FontWeight.Medium,
-                    )
-                    Row(
+                    Column(
                         Modifier
                             .fillMaxWidth()
                             .padding(
-                                start = dimensionResource(R.dimen.padding_large),
-                                end = dimensionResource(R.dimen.padding_large),
-                                bottom = dimensionResource(R.dimen.padding_medium),
+                                dimensionResource(R.dimen.padding_large),
+                                dimensionResource(R.dimen.padding_medium),
                             ),
-                        Arrangement.SpaceBetween,
-                        Alignment.CenterVertically,
+                        Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium)),
                     ) {
                         Text(
-                            stringResource(R.string.app_theme),
-                            Modifier.padding(end = dimensionResource(R.dimen.padding_small)),
-                            style = MaterialTheme.typography.titleSmall,
+                            stringResource(R.string.settings_section_2),
+                            fontWeight = FontWeight.Medium,
                         )
-                        SingleChoiceSegmentedButtonRow {
-                            Brightness.entries.forEachIndexed { i, b ->
-                                SegmentedButton(
-                                    i == viewModel.brightness.ordinal,
-                                    {
-                                        Preferences.brightness = i
-                                        viewModel.brightness = Brightness.entries[i]
-                                    },
-                                    SegmentedButtonDefaults.itemShape(i, 3),
-                                    label = {
-                                        Icon(
-                                            painterResource(b.icon),
-                                            stringResource(b.description),
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            Arrangement.SpaceBetween,
+                            Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                stringResource(R.string.app_theme),
+                                Modifier.padding(end = dimensionResource(R.dimen.padding_small)),
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            SingleChoiceSegmentedButtonRow {
+                                Brightness.entries.forEachIndexed { i, b ->
+                                    SegmentedButton(
+                                        i == viewModel.brightness.ordinal,
+                                        {
+                                            Preferences.brightness = i
+                                            viewModel.brightness = Brightness.entries[i]
+                                        },
+                                        SegmentedButtonDefaults.itemShape(i, 3),
+                                        label = {
+                                            Icon(
+                                                painterResource(b.icon),
+                                                stringResource(b.description),
+                                                Modifier.size(dimensionResource(R.dimen.padding_large)),
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        context.startActivity(
+                                            Intent(
+                                                Settings.ACTION_APP_LOCALE_SETTINGS,
+                                                "package:${context.packageName}".toUri(),
+                                            ),
                                         )
                                     },
+                                Arrangement.SpaceBetween,
+                                Alignment.CenterVertically,
+                            ) {
+                                Column {
+                                    Text(
+                                        stringResource(R.string.language),
+                                        Modifier.padding(end = dimensionResource(R.dimen.padding_small)),
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
+                                    Text(
+                                        stringResource(R.string.opens_app_language_settings),
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                                Icon(
+                                    painterResource(R.drawable.open_in_new),
+                                    stringResource(R.string.alttext_open_in_new),
                                 )
                             }
                         }
