@@ -67,6 +67,9 @@ android {
     ksp {
         arg("room.schemaLocation", "$projectDir/schemas")
     }
+    androidResources {
+        generateLocaleConfig = true
+    }
 }
 
 dependencies {
