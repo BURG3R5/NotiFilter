@@ -139,7 +139,7 @@
     <string name="cant_debounce_any">"Debounce action can't be used when targeting all apps"</string>
     <string name="mute_long">Mute notifications</string>
     <string name="alert_long">Play an alert</string>
-    <string name="alert_lifespan">Dismiss the alert notification after</string>
+    <string name="alert_lifespan">Dismiss the alert after</string>
     <string name="invalid_alert_lifespan">Value must be between 1 second and 1 minute</string>
     <string name="alert_notifications_description">NotiFilter sends short-lived notifications to play alerts.</string>
     <string name="disturb_long">Disable \"Do Not Disturb\"</string>
@@ -186,7 +186,7 @@
 
     <!-- region NotificationsScreen -->
     <string name="history">History</string>
-    <string name="no_notifications">No notifications blocked yet.</string>
+    <string name="no_notifications">No notifications history yet.</string>
     <string name="clear_history">Clear history</string>
     <string name="clear_history_confirmation">Delete all notifications?</string>
     <string name="thousand_plus_days_ago">1k+ days ago</string>
