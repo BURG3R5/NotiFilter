@@ -20,8 +20,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import co.adityarajput.notifilter.R
 import co.adityarajput.notifilter.data.Cache
 import co.adityarajput.notifilter.utils.Logger
+import co.adityarajput.notifilter.utils.epochToReadableDelta
 import co.adityarajput.notifilter.utils.getFirst
-import co.adityarajput.notifilter.utils.toDelta
 import co.adityarajput.notifilter.viewmodels.NotificationDialogState
 import co.adityarajput.notifilter.viewmodels.NotificationsViewModel
 import co.adityarajput.notifilter.viewmodels.Provider
@@ -77,7 +77,7 @@ fun NotificationsScreen(
                         it.title,
                         it.content,
                         it.appNameFrom(viewModel.allPackages).getFirst(30),
-                        it.timestamp.toDelta(),
+                        epochToReadableDelta(context, it.timestamp),
                         null,
                         {
                             try {

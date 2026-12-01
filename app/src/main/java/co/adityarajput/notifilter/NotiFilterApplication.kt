@@ -35,11 +35,10 @@ class NotiFilterApplication : Application() {
             }
 
             dialog {
-                title = "App Crashed"
-                text =
-                    "NotiFilter has encountered an unexpected error and crashed. Please report this incident to the developers using the following form."
-                commentPrompt = "Your comments:"
-                positiveButtonText = "Send email"
+                title = getString(R.string.app_crashed)
+                text = getString(R.string.acra_dialog_text)
+                commentPrompt = getString(R.string.comments_prompt)
+                positiveButtonText = getString(R.string.send_email)
             }
         }
 

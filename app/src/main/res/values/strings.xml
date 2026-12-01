@@ -189,6 +189,9 @@
     <string name="no_notifications">No notifications blocked yet.</string>
     <string name="clear_history">Clear history</string>
     <string name="clear_history_confirmation">Delete all notifications?</string>
+    <string name="thousand_plus_days_ago">1k+ days ago</string>
+    <string name="_ago">%1$s ago</string>
+    <string name="just_now">just now</string>
     <!-- endregion -->
 
     <!-- region OnboardingScreen -->
@@ -231,5 +234,21 @@
 
     <!-- region system -->
     <string name="foreground_notification_content">NotiFilter is running</string>
+    <!-- endregion -->
+
+    <!-- region ACRA dialog -->
+    <string name="app_crashed">App Crashed</string>
+    <string name="acra_dialog_text">NotiFilter has encountered an unexpected error and crashed. Please report this incident to the developers using the following form.</string>
+    <string name="comments_prompt">Your comments:</string>
+    <string name="send_email">Send email</string>
+    <!-- endregion -->
+
+    <!-- region Notification channels -->
+    <string name="alert_channel_name">NotiFilter Alert Service</string>
+    <string name="alert_channel_description">Required for ALERT Actions</string>
+    <string name="replace_channel_description">Required for REPLACE Actions</string>
+    <string name="replace_channel_name">NotiFilter Replace Notifications for Filter #%1$d</string>
+    <string name="foreground_channel_name">NotiFilter Foreground Service</string>
+    <string name="foreground_channel_description">Required for foreground service</string>
     <!-- endregion -->
 </resources>
