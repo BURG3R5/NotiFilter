@@ -1,0 +1,2 @@
+• fix: Don't wait to snooze during dismissal
+• fix: Read active notifications safely

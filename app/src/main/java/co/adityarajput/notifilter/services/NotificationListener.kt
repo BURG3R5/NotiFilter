@@ -43,6 +43,12 @@ class NotificationListener : NotificationListenerService() {
 
         val isServiceInitialized get() = _instance != null
 
+        val activeNotifications
+            get() = if (!isServiceInitialized) emptyList() else
+                instance.activeNotifications
+                    .filter { it.notification.flags and FLAG_GROUP_SUMMARY == 0 }
+                    .mapIndexed { id, sbn -> Notification(sbn, id) }
+
         const val NOTIFICATION_SOUND_DURATION = 3000L
 
         fun createAlertNotificationChannel() {
@@ -50,10 +56,10 @@ class NotificationListener : NotificationListenerService() {
                 instance.notificationManager.createNotificationChannel(
                     NotificationChannel(
                         Constants.ALERT_NOTIFICATION_CHANNEL_ID,
-                        "NotiFilter Alert Service",
+                        instance.getString(R.string.alert_channel_name),
                         NotificationManager.IMPORTANCE_HIGH,
                     ).apply {
-                        description = "Required for ALERT Actions"
+                        description = instance.getString(R.string.alert_channel_description)
                     },
                 )
             }
@@ -65,10 +71,10 @@ class NotificationListener : NotificationListenerService() {
                 instance.notificationManager.createNotificationChannel(
                     NotificationChannel(
                         channelId,
-                        "NotiFilter Replace Notifications for Filter #$filterId",
+                        instance.getString(R.string.replace_channel_name, filterId),
                         NotificationManager.IMPORTANCE_HIGH,
                     ).apply {
-                        description = "Required for REPLACE Actions"
+                        description = instance.getString(R.string.replace_channel_description)
                     },
                 )
             }
@@ -110,12 +116,6 @@ class NotificationListener : NotificationListenerService() {
     private val notificationManager by lazy { getSystemService(NOTIFICATION_SERVICE) as NotificationManager }
     private val alarmManager by lazy { getSystemService(ALARM_SERVICE) as AlarmManager }
 
-    val activeNotifications
-        get() = if (!isServiceInitialized) emptyList() else
-            super.activeNotifications
-                .filter { it.notification.flags and FLAG_GROUP_SUMMARY == 0 }
-                .mapIndexed { id, sbn -> Notification(sbn, id) }
-
     @Volatile
     private var filters: List<Filter> = emptyList()
 
@@ -146,10 +146,10 @@ class NotificationListener : NotificationListenerService() {
         notificationManager.createNotificationChannel(
             NotificationChannel(
                 Constants.FOREGROUND_NOTIFICATION_CHANNEL_ID,
-                "NotiFilter Foreground Service",
+                getString(R.string.foreground_channel_name),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Required for foreground service"
+                description = getString(R.string.foreground_channel_description)
                 enableLights(false)
                 enableVibration(false)
                 setShowBadge(false)
@@ -426,19 +426,13 @@ class NotificationListener : NotificationListenerService() {
             cancelNotification(key)
         } catch (e: Exception) {
             Logger.e("NotificationListener", "Failed to cancel notification $key", e)
-        } finally {
-            serviceScope.launch {
-                delay(100.milliseconds)
-                if (isServiceInitialized && super.activeNotifications.any { it.key == key }) {
-                    Logger.d("NotificationListener", "Notification $key is still active")
-                    Logger.d("NotificationListener", "Snoozing notification $key")
-                    try {
-                        snoozeNotification(key, 5 * 60 * 60 * 1000L)
-                    } catch (e: Exception) {
-                        Logger.e("NotificationListener", "Failed to snooze notification $key", e)
-                    }
-                }
-            }
+        }
+
+        try {
+            Logger.d("NotificationListener", "Snoozing notification $key")
+            snoozeNotification(key, 5 * 60 * 60 * 1000L)
+        } catch (e: Exception) {
+            Logger.e("NotificationListener", "Failed to snooze notification $key", e)
         }
     }
 

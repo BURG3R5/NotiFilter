@@ -1,5 +1,6 @@
 package co.adityarajput.notifilter.utils
 
+import android.content.Context
 import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -9,9 +10,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-fun Long.toDelta(): String {
+fun epochToReadableDelta(context: Context, epoch: Long): String {
     val now = System.currentTimeMillis()
-    val delta = now - this
+    val delta = now - epoch
 
     val seconds = delta / 1000
     val minutes = seconds / 60
@@ -19,12 +20,29 @@ fun Long.toDelta(): String {
     val days = hours / 24
 
     return when {
-        days > 1000 -> "1k+ days ago"
-        days > 0 -> "$days day${if (days > 1) "s" else ""} ago"
-        hours > 0 -> "$hours hr${if (hours > 1) "s" else ""} ago"
-        minutes > 0 -> "$minutes min${if (minutes > 1) "s" else ""} ago"
-        seconds > 0 -> "$seconds sec${if (seconds > 1) "s" else ""} ago"
-        else -> "just now"
+        days > 1000 -> context.getString(R.string.thousand_plus_days_ago)
+
+        days > 0 -> context.getString(
+            R.string._ago,
+            context.resources.getQuantityString(R.plurals.day, days.toInt(), days),
+        )
+
+        hours > 0 -> context.getString(
+            R.string._ago,
+            context.resources.getQuantityString(R.plurals.hour_short, hours.toInt(), hours),
+        )
+
+        minutes > 0 -> context.getString(
+            R.string._ago,
+            context.resources.getQuantityString(R.plurals.minute_short, minutes.toInt(), minutes),
+        )
+
+        seconds > 0 -> context.getString(
+            R.string._ago,
+            context.resources.getQuantityString(R.plurals.second_short, seconds.toInt(), seconds),
+        )
+
+        else -> context.getString(R.string.just_now)
     }
 }
 
