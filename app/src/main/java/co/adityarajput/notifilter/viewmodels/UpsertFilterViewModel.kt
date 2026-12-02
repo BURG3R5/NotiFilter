@@ -72,7 +72,7 @@ class UpsertFilterViewModel(
 
     var allPackages by mutableStateOf<List<App>>(emptyList())
 
-    var activeNotifications by mutableStateOf(NotificationListener.instance.activeNotifications)
+    var activeNotifications by mutableStateOf(NotificationListener.activeNotifications)
 
     init {
         viewModelScope.launch {
@@ -82,7 +82,7 @@ class UpsertFilterViewModel(
             }
 
             while (true) {
-                activeNotifications = NotificationListener.instance.activeNotifications
+                activeNotifications = NotificationListener.activeNotifications
                 delay(500.milliseconds)
             }
         }

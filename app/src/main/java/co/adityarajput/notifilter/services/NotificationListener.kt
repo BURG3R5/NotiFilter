@@ -43,6 +43,12 @@ class NotificationListener : NotificationListenerService() {
 
         val isServiceInitialized get() = _instance != null
 
+        val activeNotifications
+            get() = if (!isServiceInitialized) emptyList() else
+                instance.activeNotifications
+                    .filter { it.notification.flags and FLAG_GROUP_SUMMARY == 0 }
+                    .mapIndexed { id, sbn -> Notification(sbn, id) }
+
         const val NOTIFICATION_SOUND_DURATION = 3000L
 
         fun createAlertNotificationChannel() {
@@ -109,12 +115,6 @@ class NotificationListener : NotificationListenerService() {
     private val audioManager by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
     private val notificationManager by lazy { getSystemService(NOTIFICATION_SERVICE) as NotificationManager }
     private val alarmManager by lazy { getSystemService(ALARM_SERVICE) as AlarmManager }
-
-    val activeNotifications
-        get() = if (!isServiceInitialized) emptyList() else
-            super.activeNotifications
-                .filter { it.notification.flags and FLAG_GROUP_SUMMARY == 0 }
-                .mapIndexed { id, sbn -> Notification(sbn, id) }
 
     @Volatile
     private var filters: List<Filter> = emptyList()
