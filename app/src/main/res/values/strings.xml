@@ -101,6 +101,11 @@
     <string name="all_apps_warning">Targeting all apps is rarely necessary. This may cause unexpected issues.</string>
     <string name="show_system_packages">Show system packages?</string>
     <string name="system_packages_warning">Notifications from system packages may contain critical information.</string>
+    <string name="sort_apps_by">Sort: %1$s</string>
+    <string name="app_sort_name_asc">Name (A–Z)</string>
+    <string name="app_sort_name_desc">Name (Z–A)</string>
+    <string name="app_sort_package">Package name</string>
+    <string name="no_apps_found">No apps match your search.</string>
     <string name="package_name">Package name</string>
     <string name="package_name_placeholder">Search installed apps</string>
     <string name="pattern_page_title">Configure the matching method</string>
