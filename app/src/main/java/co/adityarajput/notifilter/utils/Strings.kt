@@ -46,6 +46,12 @@ fun epochToReadableDelta(context: Context, epoch: Long): String {
     }
 }
 
+fun Long.toReadableDateTime(): String {
+    return Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).format(
+        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT),
+    )
+}
+
 fun Long.toReadableTime(): String {
     return Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).toLocalDateTime().format(
         if (System.currentTimeMillis() - this > 24 * 60 * 60 * 1000)

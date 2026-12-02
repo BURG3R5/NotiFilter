@@ -187,6 +187,9 @@
     <!-- region NotificationsScreen -->
     <string name="history">History</string>
     <string name="no_notifications">No notifications history yet.</string>
+    <string name="search_history">Search history</string>
+    <string name="clear_search">Clear search</string>
+    <string name="no_search_results">No notifications match your search.</string>
     <string name="clear_history">Clear history</string>
     <string name="clear_history_confirmation">Delete all notifications?</string>
     <string name="thousand_plus_days_ago">1k+ days ago</string>
