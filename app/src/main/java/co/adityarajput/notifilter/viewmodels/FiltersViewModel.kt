@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.adityarajput.notifilter.data.Repository
 import co.adityarajput.notifilter.data.models.Filter
+import co.adityarajput.notifilter.data.models.FilterSort
 import co.adityarajput.notifilter.utils.Logger
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +25,20 @@ class FiltersViewModel(private val repository: Repository) : ViewModel() {
     var dialogState by mutableStateOf<FilterDialogState?>(null)
 
     var selectedFilter by mutableStateOf<Filter?>(null)
+
+    var sort by mutableStateOf(FilterSort.PRIORITY)
+        private set
+
+    var query by mutableStateOf("")
+        private set
+
+    fun updateSort(value: FilterSort) {
+        sort = value
+    }
+
+    fun updateQuery(value: String) {
+        query = value
+    }
 
     fun normalizePriorities() {
         viewModelScope.launch {
