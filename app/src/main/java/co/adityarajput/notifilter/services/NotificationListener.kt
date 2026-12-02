@@ -426,19 +426,13 @@ class NotificationListener : NotificationListenerService() {
             cancelNotification(key)
         } catch (e: Exception) {
             Logger.e("NotificationListener", "Failed to cancel notification $key", e)
-        } finally {
-            serviceScope.launch {
-                delay(100.milliseconds)
-                if (isServiceInitialized && super.activeNotifications.any { it.key == key }) {
-                    Logger.d("NotificationListener", "Notification $key is still active")
-                    Logger.d("NotificationListener", "Snoozing notification $key")
-                    try {
-                        snoozeNotification(key, 5 * 60 * 60 * 1000L)
-                    } catch (e: Exception) {
-                        Logger.e("NotificationListener", "Failed to snooze notification $key", e)
-                    }
-                }
-            }
+        }
+
+        try {
+            Logger.d("NotificationListener", "Snoozing notification $key")
+            snoozeNotification(key, 5 * 60 * 60 * 1000L)
+        } catch (e: Exception) {
+            Logger.e("NotificationListener", "Failed to snooze notification $key", e)
         }
     }
 
