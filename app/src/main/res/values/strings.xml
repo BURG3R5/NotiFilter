@@ -28,6 +28,14 @@
     <string name="filter_disabled">filter disabled</string>
 
     <string name="rearrange_filters">Rearrange filters</string>
+    <string name="sort_filters">Sort filters</string>
+    <string name="sort_priority">Priority order</string>
+    <string name="sort_app">App name</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_action">Action type</string>
+    <string name="search_filters">Search filters</string>
+    <string name="no_filter_search_results">No filters match your search.</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="configure_notifications">Configure notifications</string>
@@ -87,12 +95,19 @@
     <string name="edit_filter">Edit filter</string>
     <string name="no_active_notifications">Waiting for active notifications…</string>
     <string name="zapper_page_title">Choose a notification to target</string>
+    <string name="zapper_page_hint">Tap a notification to prefill the filter, or choose an app below.</string>
+    <string name="skip_to_app_selection">Choose app instead</string>
     <string name="package_page_title">Choose an app to target</string>
     <string name="advanced_options">Advanced options</string>
     <string name="target_all_apps">Target all apps?</string>
     <string name="all_apps_warning">Targeting all apps is rarely necessary. This may cause unexpected issues.</string>
     <string name="show_system_packages">Show system packages?</string>
     <string name="system_packages_warning">Notifications from system packages may contain critical information.</string>
+    <string name="sort_apps_by">Sort: %1$s</string>
+    <string name="app_sort_name_asc">Name (A–Z)</string>
+    <string name="app_sort_name_desc">Name (Z–A)</string>
+    <string name="app_sort_package">Package name</string>
+    <string name="no_apps_found">No apps match your search.</string>
     <string name="package_name">Package name</string>
     <string name="package_name_placeholder">Search installed apps</string>
     <string name="pattern_page_title">Configure the matching method</string>
@@ -187,6 +202,9 @@
     <!-- region NotificationsScreen -->
     <string name="history">History</string>
     <string name="no_notifications">No notifications history yet.</string>
+    <string name="search_history">Search history</string>
+    <string name="clear_search">Clear search</string>
+    <string name="no_search_results">No notifications match your search.</string>
     <string name="clear_history">Clear history</string>
     <string name="clear_history_confirmation">Delete all notifications?</string>
     <string name="thousand_plus_days_ago">1k+ days ago</string>

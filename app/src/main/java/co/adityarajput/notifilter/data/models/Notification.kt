@@ -61,4 +61,20 @@ data class Notification(
 
     fun appNameFrom(packages: List<App>) =
         packages.find { it.packageName == origin }?.name ?: origin
+
+    /**
+     * Checks whether this notification matches a free-text [query].
+     *
+     * The query is matched case-insensitively against the title, content, app name
+     * and package name. A blank query matches every notification.
+     */
+    fun matchesQuery(query: String, packages: List<App>): Boolean {
+        val term = query.trim()
+        if (term.isEmpty()) return true
+
+        return title.contains(term, ignoreCase = true)
+                || content.contains(term, ignoreCase = true)
+                || origin.contains(term, ignoreCase = true)
+                || appNameFrom(packages).contains(term, ignoreCase = true)
+    }
 }
