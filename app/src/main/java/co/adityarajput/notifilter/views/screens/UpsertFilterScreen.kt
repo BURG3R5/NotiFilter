@@ -153,7 +153,7 @@ fun UpsertFilterScreen(
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary),
                 ) {
                     Text(
-                        if (viewModel.state.page.isFirstPage()) stringResource(R.string.skip)
+                        if (viewModel.state.page.isFirstPage()) stringResource(R.string.skip_to_app_selection)
                         else if (viewModel.state.page.isFinalPage()) {
                             if (viewModel.state.values.filterId == 0) stringResource(R.string.add)
                             else stringResource(R.string.save)
@@ -182,6 +182,11 @@ private fun ZapperPage(viewModel: UpsertFilterViewModel) {
         Text(
             stringResource(R.string.zapper_page_title),
             style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Normal,
+        )
+        Text(
+            stringResource(R.string.zapper_page_hint),
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Normal,
         )
         LazyColumn(

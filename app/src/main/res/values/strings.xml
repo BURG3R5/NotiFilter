@@ -95,6 +95,8 @@
     <string name="edit_filter">Edit filter</string>
     <string name="no_active_notifications">Waiting for active notifications…</string>
     <string name="zapper_page_title">Choose a notification to target</string>
+    <string name="zapper_page_hint">Tap a notification to prefill the filter, or choose an app below.</string>
+    <string name="skip_to_app_selection">Choose app instead</string>
     <string name="package_page_title">Choose an app to target</string>
     <string name="advanced_options">Advanced options</string>
     <string name="target_all_apps">Target all apps?</string>
