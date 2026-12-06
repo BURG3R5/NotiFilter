@@ -44,10 +44,9 @@ class NotificationListener : NotificationListenerService() {
         val isServiceInitialized get() = _instance != null
 
         val activeNotifications
-            get() = if (!isServiceInitialized) emptyList() else
-                instance.activeNotifications
-                    .filter { it.notification.flags and FLAG_GROUP_SUMMARY == 0 }
-                    .mapIndexed { id, sbn -> Notification(sbn, id) }
+            get() = _instance?.activeNotifications
+                ?.filter { it.notification.flags and FLAG_GROUP_SUMMARY == 0 }
+                ?.mapIndexed { id, sbn -> Notification(sbn, id) } ?: emptyList()
 
         const val NOTIFICATION_SOUND_DURATION = 3000L
 
@@ -499,6 +498,7 @@ class NotificationListener : NotificationListenerService() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (_instance == this) _instance = null
         if (Preferences.runInForeground)
             stopForeground(STOP_FOREGROUND_REMOVE)
         serviceJob.cancel()
