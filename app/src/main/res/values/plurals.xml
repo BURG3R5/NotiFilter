@@ -32,6 +32,10 @@
         <item quantity="one">%1$d hit</item>
         <item quantity="other">%1$d hits</item>
     </plurals>
+    <plurals name="filter">
+        <item quantity="one">%1$d filter</item>
+        <item quantity="other">%1$d filters</item>
+    </plurals>
 
     <!-- These are technically ICU strings, not plurals. But they'll contain the same logic as a plural, hence they must be kept with the plurals. -->
     <string name="hour">{0, plural,

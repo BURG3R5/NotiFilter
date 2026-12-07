@@ -83,6 +83,26 @@ data class Filter(
         }
     }
 
+    /**
+     * Checks whether this filter matches a free-text [query].
+     *
+     * The query is matched case-insensitively against the app name and package
+     * name, both regex patterns and the action type. A blank query matches every
+     * filter.
+     */
+    fun matchesQuery(query: String): Boolean {
+        val term = query.trim()
+        if (term.isEmpty()) return true
+
+        val actionName = action::class.simpleName.orEmpty().replace('_', ' ')
+
+        return app.name.contains(term, ignoreCase = true)
+                || app.packageName.contains(term, ignoreCase = true)
+                || regexPattern.contains(term, ignoreCase = true)
+                || secondaryRegexPattern?.contains(term, ignoreCase = true) == true
+                || actionName.contains(term, ignoreCase = true)
+    }
+
     fun isNotOnCooldown(notifications: List<Notification>): Boolean {
         if (cooldown == null)
             return true

@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import co.adityarajput.notifilter.R
 import co.adityarajput.notifilter.data.models.*
@@ -151,7 +153,7 @@ fun UpsertFilterScreen(
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary),
                 ) {
                     Text(
-                        if (viewModel.state.page.isFirstPage()) stringResource(R.string.skip)
+                        if (viewModel.state.page.isFirstPage()) stringResource(R.string.skip_to_app_selection)
                         else if (viewModel.state.page.isFinalPage()) {
                             if (viewModel.state.values.filterId == 0) stringResource(R.string.add)
                             else stringResource(R.string.save)
@@ -180,6 +182,11 @@ private fun ZapperPage(viewModel: UpsertFilterViewModel) {
         Text(
             stringResource(R.string.zapper_page_title),
             style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Normal,
+        )
+        Text(
+            stringResource(R.string.zapper_page_hint),
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Normal,
         )
         LazyColumn(
@@ -218,11 +225,18 @@ private fun PackagePage(viewModel: UpsertFilterViewModel) {
         )
     }
     var visibleItemsCount by remember { mutableIntStateOf(10) }
+    var sort by remember { mutableStateOf(AppSort.NAME_ASC) }
     var showAdvancedOptions by remember { mutableStateOf(viewModel.state.values.app == Any) }
     var showSystemPackages by remember { mutableStateOf(false) }
 
     val (apps, searchFinished) = (if (showSystemPackages) viewModel.allPackages else viewModel.visibleApps)
-        .filterFirst(visibleItemsCount) { it.toString().contains(searchString, true) }
+        .filter { it.matchesQuery(searchString) }
+        .applySort(sort)
+        .filterFirst(visibleItemsCount) { true }
+
+    LaunchedEffect(searchString, sort, showSystemPackages) {
+        visibleItemsCount = 10
+    }
 
     Text(
         stringResource(R.string.package_page_title),
@@ -235,6 +249,15 @@ private fun PackagePage(viewModel: UpsertFilterViewModel) {
         Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.package_name)) },
         placeholder = { Text(stringResource(R.string.package_name_placeholder)) },
+        trailingIcon = {
+            if (searchString.isNotEmpty())
+                IconButton({ searchString = "" }) {
+                    Icon(
+                        painterResource(R.drawable.close),
+                        stringResource(R.string.clear_search),
+                    )
+                }
+        },
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
             unfocusedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -242,6 +265,13 @@ private fun PackagePage(viewModel: UpsertFilterViewModel) {
         ),
         singleLine = true,
     )
+    Row(
+        Modifier.fillMaxWidth(),
+        Arrangement.End,
+        Alignment.CenterVertically,
+    ) {
+        AppSortMenu(sort) { sort = it }
+    }
     Column(
         Modifier.padding(dimensionResource(R.dimen.padding_medium)),
         Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium)),
@@ -310,39 +340,93 @@ private fun PackagePage(viewModel: UpsertFilterViewModel) {
             }
         }
     }
-    FlowRow(
-        Modifier.verticalScroll(rememberScrollState()),
-        Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
-        Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
-    ) {
-        apps.forEach {
-            FilterChip(
-                it == viewModel.state.values.app,
-                {
-                    viewModel.updateForm(
-                        FormPage.PATTERN,
-                        viewModel.state.values.copy(app = it),
-                    )
-                },
-                { Text(it.name) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                ),
-            )
+    if (apps.isEmpty()) {
+        Text(
+            stringResource(R.string.no_apps_found),
+            Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    } else {
+        FlowRow(
+            Modifier.verticalScroll(rememberScrollState()),
+            Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+            Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+        ) {
+            apps.forEach {
+                FilterChip(
+                    it == viewModel.state.values.app,
+                    {
+                        viewModel.updateForm(
+                            FormPage.PATTERN,
+                            viewModel.state.values.copy(app = it),
+                        )
+                    },
+                    { Text(it.name) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    ),
+                )
+            }
+            if (!searchFinished)
+                FilterChip(
+                    false,
+                    { visibleItemsCount += 10 },
+                    { Text("...") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    ),
+                )
         }
-        if (!searchFinished)
-            FilterChip(
-                false,
-                { visibleItemsCount += 10 },
-                { Text("...") },
-                colors = FilterChipDefaults.filterChipColors(
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                ),
-            )
     }
 }
+
+@Composable
+private fun AppSortMenu(sort: AppSort, onSelect: (AppSort) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box {
+        TextButton({ expanded = true }) {
+            Icon(
+                painterResource(R.drawable.sort),
+                null,
+                Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(dimensionResource(R.dimen.padding_small)))
+            Text(
+                stringResource(R.string.sort_apps_by, sort.label()),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Normal,
+            )
+        }
+        DropdownMenu(expanded, { expanded = false }) {
+            AppSort.entries.forEach { option ->
+                DropdownMenuItem(
+                    { Text(option.label()) },
+                    {
+                        expanded = false
+                        onSelect(option)
+                    },
+                    trailingIcon = {
+                        if (option == sort)
+                            Icon(painterResource(R.drawable.check), null)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppSort.label() = stringResource(
+    when (this) {
+        AppSort.NAME_ASC -> R.string.app_sort_name_asc
+        AppSort.NAME_DESC -> R.string.app_sort_name_desc
+        AppSort.PACKAGE -> R.string.app_sort_package
+    },
+)
 
 @Composable
 private fun PatternPage(viewModel: UpsertFilterViewModel) {
