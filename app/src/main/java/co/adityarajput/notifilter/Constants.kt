@@ -12,6 +12,8 @@ object Constants {
 
     const val ACTION_DISMISS_STALE = "co.adityarajput.notifilter.DISMISS_STALE"
     const val EXTRA_SBN_KEY = "extra_sbn_key"
+    const val EXTRA_SBN_GROUP_KEY = "extra_sbn_group_key"
+    const val EXTRA_SBN_POST_TIME = "extra_sbn_post_time"
     const val EXTRA_SBN_IS_CLEARABLE = "extra_sbn_is_clearable"
 
     const val HISTORY_SIZE = 200
