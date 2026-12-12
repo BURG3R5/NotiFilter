@@ -50,6 +50,11 @@ class NotificationListener : NotificationListenerService() {
 
         const val NOTIFICATION_SOUND_DURATION = 3000L
 
+        private const val DISMISSAL_SNOOZE_DURATION = 5 * 60 * 60 * 1000L
+        private const val DISMISSAL_VERIFICATION_ATTEMPTS = 5
+        private const val DISMISSAL_VERIFICATION_DELAY_MS = 200L
+        private const val DISMISSAL_ABSENT_CHECKS_REQUIRED = 2
+
         fun createAlertNotificationChannel() {
             if (instance.notificationManager.getNotificationChannel(Constants.ALERT_NOTIFICATION_CHANNEL_ID) == null) {
                 instance.notificationManager.createNotificationChannel(
@@ -174,7 +179,9 @@ class NotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (sbn.notification.flags and FLAG_GROUP_SUMMARY != 0) {
+        if (sbn.isGroupSummary) {
+            // INFO: Summaries are not filtered directly. `dismissNotification` cancels one
+            // after its last child notification has been dismissed.
             Logger.d(
                 "NotificationListener",
                 "Ignoring group summary notification $sbn",
@@ -228,7 +235,8 @@ class NotificationListener : NotificationListenerService() {
         intents: Intents = Intents(sbn),
     ): Boolean {
         when (filter.action) {
-            is Action.DISMISS -> dismissNotification(sbn.key)
+            is Action.DISMISS ->
+                dismissNotification(sbn.key, sbn.groupKey, snooze = !sbn.isGroupSummary)
 
             is Action.TAP_NOTIFICATION ->
                 try {
@@ -360,6 +368,8 @@ class NotificationListener : NotificationListenerService() {
                     ) {
                         action = Constants.ACTION_DISMISS_STALE
                         putExtra(Constants.EXTRA_SBN_KEY, sbn.key)
+                        putExtra(Constants.EXTRA_SBN_GROUP_KEY, sbn.groupKey)
+                        putExtra(Constants.EXTRA_SBN_POST_TIME, sbn.postTime)
                         putExtra(Constants.EXTRA_SBN_IS_CLEARABLE, sbn.isClearable)
                     }
                 }
@@ -369,7 +379,9 @@ class NotificationListener : NotificationListenerService() {
                 createReplaceNotificationChannel(filter.id)
                 val allPackages = Cache.getAllPackages(packageManager)
 
-                cancelNotification(sbn.key)
+                // INFO: Cancel only. Snoozing here could hide a later message that reuses
+                // the same key for `DISMISSAL_SNOOZE_DURATION`.
+                dismissNotification(sbn.key, sbn.groupKey, snooze = false)
                 notificationManager.notify(
                     Constants.getReplaceNotificationId(filter.id),
                     NotificationCompat
@@ -419,20 +431,147 @@ class NotificationListener : NotificationListenerService() {
             executeFilterOnNotification(filter, sbn)
         }
 
-    fun dismissNotification(key: String) {
+    /**
+     * Cancels a notification and cleans up its group summary once it is gone.
+     *
+     * [postTime] should be passed by callers that may hold a stale [key], such as
+     * `DISMISS_STALE`. If the notification currently using that key has a different post
+     * time, the key was reused and the newer notification is left alone.
+     *
+     * [snooze] is disabled for `REPLACE` and for group summaries, because snoozing either
+     * can hide later messages that reuse the same key or group for
+     * [DISMISSAL_SNOOZE_DURATION].
+     */
+    fun dismissNotification(
+        key: String,
+        groupKey: String? = null,
+        postTime: Long? = null,
+        snooze: Boolean = true,
+    ) {
+        val target = activeNotificationsOrNull()?.firstOrNull { it.key == key }
+
+        if (target != null && postTime != null && target.postTime != postTime) {
+            Logger.d(
+                "NotificationListener",
+                "Ignoring stale dismissal for $key because its key was reused",
+            )
+            cleanUpGroup(groupKey)
+            return
+        }
+
+        if (snooze)
+            cancelAndSnooze(key)
+        else
+            cancelSafely(key)
+
+        verifyDismissal(
+            key = key,
+            groupKey = target?.groupKey ?: groupKey,
+            originalPostTime = target?.postTime,
+            snooze = snooze,
+        )
+    }
+
+    private fun cancelAndSnooze(key: String) {
+        cancelSafely(key)
+        snoozeSafely(key)
+    }
+
+    private fun cancelSafely(key: String) {
         try {
             Logger.d("NotificationListener", "Canceling notification $key")
             cancelNotification(key)
         } catch (e: Exception) {
             Logger.e("NotificationListener", "Failed to cancel notification $key", e)
         }
+    }
 
+    private fun snoozeSafely(key: String) {
         try {
             Logger.d("NotificationListener", "Snoozing notification $key")
-            snoozeNotification(key, 5 * 60 * 60 * 1000L)
+            snoozeNotification(key, DISMISSAL_SNOOZE_DURATION)
         } catch (e: Exception) {
             Logger.e("NotificationListener", "Failed to snooze notification $key", e)
         }
+    }
+
+    /**
+     * Some apps (notably WhatsApp) re-post a notification after its `deleteIntent` runs,
+     * so cancelling alone can leave a fresh copy behind. Watch the notification for the
+     * whole verification window and snooze it whenever it comes back. Once it has stayed
+     * gone for a few checks, cancel a group summary that no longer has any children.
+     *
+     * An orphaned summary is cancelled but not snoozed: snoozing a summary snoozes every
+     * child in its group, and the app re-creates the summary when it needs one.
+     */
+    private fun verifyDismissal(
+        key: String,
+        groupKey: String?,
+        originalPostTime: Long?,
+        snooze: Boolean,
+    ) {
+        serviceScope.launch {
+            var snoozedPostTime = originalPostTime
+            var absentChecks = 0
+            var groupCleaned = false
+
+            repeat(DISMISSAL_VERIFICATION_ATTEMPTS) {
+                delay(DISMISSAL_VERIFICATION_DELAY_MS)
+
+                val active = activeNotificationsOrNull() ?: return@launch
+                val live = active.firstOrNull { it.key == key }
+
+                if (live != null) {
+                    absentChecks = 0
+
+                    if (snooze && shouldSnoozeAgain(live.postTime, snoozedPostTime)) {
+                        Logger.d(
+                            "NotificationListener",
+                            "Notification $key was posted again; snoozing it",
+                        )
+                        snoozeSafely(key)
+                        snoozedPostTime = live.postTime
+                    }
+
+                    return@repeat
+                }
+
+                absentChecks++
+
+                // INFO: Require the notification to stay gone before touching its group,
+                // so a delayed re-post is not mistaken for a finished dismissal.
+                if (!groupCleaned && absentChecks >= DISMISSAL_ABSENT_CHECKS_REQUIRED) {
+                    groupCleaned = true
+                    cleanUpGroup(groupKey, active)
+                }
+            }
+        }
+    }
+
+    private fun cleanUpGroup(
+        groupKey: String?,
+        active: Array<out StatusBarNotification>? = null,
+    ) {
+        if (groupKey.isNullOrEmpty())
+            return
+
+        val notifications = active ?: activeNotificationsOrNull() ?: return
+        val summaryKey = orphanedGroupSummaryKey(
+            groupKey = groupKey,
+            active = notifications.map {
+                GroupedNotification(it.key, it.groupKey, it.isGroupSummary)
+            },
+        ) ?: return
+
+        Logger.d("NotificationListener", "Dismissing orphaned group summary $summaryKey")
+        cancelSafely(summaryKey)
+    }
+
+    private fun activeNotificationsOrNull(): Array<out StatusBarNotification>? = try {
+        super.activeNotifications
+    } catch (e: Exception) {
+        Logger.e("NotificationListener", "Failed to read active notifications", e)
+        null
     }
 
     private fun muteNotificationsWhileCooldown(filter: Filter) {
@@ -504,3 +643,38 @@ class NotificationListener : NotificationListenerService() {
         serviceJob.cancel()
     }
 }
+
+private val StatusBarNotification.isGroupSummary
+    get() = notification.flags and FLAG_GROUP_SUMMARY != 0
+
+internal data class GroupedNotification(
+    val key: String,
+    val groupKey: String?,
+    val isGroupSummary: Boolean,
+)
+
+/**
+ * Returns the key of the group summary in [groupKey] when the group has no child
+ * notifications left, or `null` when there is nothing to dismiss.
+ */
+internal fun orphanedGroupSummaryKey(
+    groupKey: String?,
+    active: List<GroupedNotification>,
+): String? {
+    if (groupKey.isNullOrEmpty())
+        return null
+
+    val group = active.filter { it.groupKey == groupKey }
+    val summary = group.firstOrNull { it.isGroupSummary } ?: return null
+    val hasChildren = group.any { !it.isGroupSummary }
+
+    return summary.key.takeUnless { hasChildren }
+}
+
+/**
+ * Returns whether a live notification should be snoozed again. A `null` [snoozedPostTime]
+ * means the original post time is unknown, so the notification is treated as posted again.
+ */
+internal fun shouldSnoozeAgain(livePostTime: Long, snoozedPostTime: Long?): Boolean =
+    snoozedPostTime == null || livePostTime > snoozedPostTime
+

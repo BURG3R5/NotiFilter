@@ -20,7 +20,10 @@ class AlarmReceiver : BroadcastReceiver() {
             }
 
             NotificationListener.instance.dismissNotification(
-                intent.getStringExtra(Constants.EXTRA_SBN_KEY) ?: return,
+                key = intent.getStringExtra(Constants.EXTRA_SBN_KEY) ?: return,
+                groupKey = intent.getStringExtra(Constants.EXTRA_SBN_GROUP_KEY),
+                postTime = intent.getLongExtra(Constants.EXTRA_SBN_POST_TIME, -1L)
+                    .takeIf { it >= 0 },
             )
         }
     }
